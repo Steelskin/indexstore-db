@@ -12,7 +12,7 @@
 
 #include <IndexStoreDB_Database/DatabaseError.h>
 #include "lmdb/lmdb++.h"
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/Support/raw_ostream.h>
 
 using namespace IndexStoreDB;
 using namespace IndexStoreDB::db;

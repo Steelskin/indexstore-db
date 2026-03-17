@@ -13,7 +13,7 @@
 #ifndef INDEXSTOREDB_INTERNAL_H
 #define INDEXSTOREDB_INTERNAL_H
 
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_IntrusiveRefCntPtr.h>
+#include <llvm/ADT/IntrusiveRefCntPtr.h>
 #include <utility>
 
 namespace IndexStoreDB {

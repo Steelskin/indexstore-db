@@ -102,6 +102,40 @@ def get_swiftpm_options(args: argparse.Namespace) -> List[str]:
             os.path.join(args.toolchain, 'lib', 'swift', 'Block'),
         ]
 
+    if args.llvm_build_dir:
+        # LLVM headers: build dir has generated headers
+        swiftpm_args += [
+            '-Xcxx', '-I', '-Xcxx',
+            os.path.join(args.llvm_build_dir, 'include'),
+        ]
+        # Try using llvm-config for complete flags
+        llvm_config = os.path.join(args.toolchain, 'bin', 'llvm-config')
+        if os.path.exists(llvm_config):
+            try:
+                cxx_flags = check_output([llvm_config, '--cppflags'],
+                                         capture_stderr=False).strip().split()
+                for flag in cxx_flags:
+                    swiftpm_args += ['-Xcxx', flag]
+                ld_flags = check_output([llvm_config, '--ldflags', '--libs', 'support'],
+                                        capture_stderr=False).strip().split()
+                for flag in ld_flags:
+                    swiftpm_args += ['-Xlinker', flag]
+            except Exception:
+                # Fallback: use build dir paths directly
+                swiftpm_args += [
+                    '-Xlinker', '-L', '-Xlinker',
+                    os.path.join(args.llvm_build_dir, 'lib'),
+                    '-Xlinker', '-lLLVMSupport',
+                    '-Xlinker', '-lLLVMDemangle',
+                ]
+        else:
+            swiftpm_args += [
+                '-Xlinker', '-L', '-Xlinker',
+                os.path.join(args.llvm_build_dir, 'lib'),
+                '-Xlinker', '-lLLVMSupport',
+                '-Xlinker', '-lLLVMDemangle',
+            ]
+
     return swiftpm_args
 
 
@@ -190,6 +224,7 @@ def parse_args() -> argparse.Namespace:
         parser.add_argument('--sanitize-all', action='store_true', help='build using every available sanitizer in sub-directories of build path')
         parser.add_argument('--verbose', '-v', action='store_true', help='enable verbose output')
         parser.add_argument('--multiroot-data-file', help='path to an Xcode workspace to create a unified build of all of Swift\'s SwiftPM projects')
+        parser.add_argument('--llvm-build-dir', metavar='PATH', help='path to the LLVM build directory (for header and library search paths)')
 
     parser = argparse.ArgumentParser(description='Build along with the Swift build-script.')
 
@@ -209,6 +244,9 @@ def parse_args() -> argparse.Namespace:
     args.package_path = os.path.abspath(args.package_path)
     args.build_path = os.path.abspath(args.build_path)
     args.toolchain = os.path.abspath(args.toolchain)
+
+    if args.llvm_build_dir:
+        args.llvm_build_dir = os.path.abspath(args.llvm_build_dir)
 
     if args.sanitize and args.sanitize_all:
         fatal_error('cannot combine --sanitize with --sanitize-all')

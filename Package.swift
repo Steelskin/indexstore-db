@@ -164,40 +164,8 @@ let package = Package(
     // Support code that is generally useful to the C++ implementation.
     .target(
       name: "IndexStoreDB_Support",
-      dependencies: ["IndexStoreDB_LLVMSupport"],
-      exclude: ["CMakeLists.txt"]
-    ),
-
-    // Copy of a subset of llvm's ADT and Support libraries.
-    .target(
-      name: "IndexStoreDB_LLVMSupport",
       dependencies: [],
-      exclude: [
-        "LICENSE.TXT",
-        "CMakeLists.txt",
-        // *.inc, *.def
-        "include/IndexStoreDB_LLVMSupport/llvm_Support_AArch64TargetParser.def",
-        "include/IndexStoreDB_LLVMSupport/llvm_Support_ARMTargetParser.def",
-        "include/IndexStoreDB_LLVMSupport/llvm_Support_X86TargetParser.def",
-        "Unix/Host.inc",
-        "Unix/Memory.inc",
-        "Unix/Mutex.inc",
-        "Unix/Path.inc",
-        "Unix/Process.inc",
-        "Unix/Program.inc",
-        "Unix/Signals.inc",
-        "Unix/Threading.inc",
-        "Unix/Watchdog.inc",
-        "Windows/Host.inc",
-        "Windows/Memory.inc",
-        "Windows/Mutex.inc",
-        "Windows/Path.inc",
-        "Windows/Process.inc",
-        "Windows/Program.inc",
-        "Windows/Signals.inc",
-        "Windows/Threading.inc",
-        "Windows/Watchdog.inc",
-      ]
+      exclude: ["CMakeLists.txt"]
     ),
   ],
   swiftLanguageModes: [.v5],

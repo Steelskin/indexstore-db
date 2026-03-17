@@ -15,6 +15,9 @@ find_package(dispatch CONFIG)
 find_package(Foundation CONFIG)
 find_package(LMDB CONFIG)
 
+find_package(LLVM CONFIG REQUIRED)
+include_directories(${LLVM_INCLUDE_DIRS})
+
 include(SwiftSupport)
 
 add_subdirectory(Sources)

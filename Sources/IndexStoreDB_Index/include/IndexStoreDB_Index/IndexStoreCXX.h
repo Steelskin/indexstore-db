@@ -15,11 +15,11 @@
 #define INDEXSTOREDB_INDEXSTORE_INDEXSTORECXX_H
 
 #include <IndexStoreDB_Index/indexstore_functions.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_Optional.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_SmallString.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Mutex.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/ADT/Optional.h>
+#include <llvm/ADT/STLExtras.h>
+#include <llvm/ADT/SmallString.h>
+#include <llvm/Support/Mutex.h>
 #include <ctime>
 #include <vector>
 
@@ -364,7 +364,7 @@ public:
     if (err && c_err) {
       error = api().error_get_description(c_err);
       api().error_dispose(c_err);
-      return llvm::None;
+      return std::nullopt;
     }
     timespec ts;
     ts.tv_sec = seconds;

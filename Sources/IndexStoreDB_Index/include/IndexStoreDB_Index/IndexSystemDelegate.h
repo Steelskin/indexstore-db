@@ -14,7 +14,7 @@
 #define INDEXSTOREDB_INDEX_INDEXSYSTEMDELEGATE_H
 
 #include <IndexStoreDB_Index/StoreUnitInfo.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Chrono.h>
+#include <llvm/Support/Chrono.h>
 #include <memory>
 #include <string>
 

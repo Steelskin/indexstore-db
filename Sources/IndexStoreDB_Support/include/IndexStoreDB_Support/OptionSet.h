@@ -11,15 +11,15 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef LLVM_ADT_OPTIONSET_H
-#define LLVM_ADT_OPTIONSET_H
+#ifndef INDEXSTOREDB_SUPPORT_OPTIONSET_H
+#define INDEXSTOREDB_SUPPORT_OPTIONSET_H
 
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_None.h>
+#include <optional>
 
 #include <type_traits>
 #include <cstdint>
 
-namespace llvm {
+namespace IndexStoreDB {
 
 /// The class template \c OptionSet captures a set of options stored as the
 /// bits in an unsigned integral value.
@@ -48,7 +48,7 @@ public:
   OptionSet() : Storage() { }
 
   /// Create an empty option set.
-  OptionSet(llvm::NoneType) : Storage() { }
+  OptionSet(std::nullopt_t) : Storage() { }
 
   /// Create an option set with only the given option set.
   OptionSet(Flags flag) : Storage(static_cast<StorageType>(flag)) { }

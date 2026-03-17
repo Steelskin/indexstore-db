@@ -9,11 +9,16 @@ add_library(Index STATIC
   SymbolIndex.cpp)
 target_compile_options(Index PRIVATE
   -fblocks)
+target_compile_definitions(Index PRIVATE LLVM_ENABLE_EXCEPTIONS=1)
+if(MSVC)
+  target_compile_options(Index PRIVATE /EHsc)
+else()
+  target_compile_options(Index PRIVATE -fexceptions)
+endif()
 target_include_directories(Index PUBLIC
   include)
 target_link_libraries(Index PUBLIC
   Database
-  LLVMSupport
   Support)
 target_link_libraries(Index PRIVATE
   Core)

@@ -17,13 +17,13 @@
 
 #include <IndexStoreDB_Support/LLVM.h>
 #include <IndexStoreDB_Support/Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_Optional.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_OptionSet.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_SmallVector.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_DataTypes.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Chrono.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/ADT/Optional.h>
+#include <IndexStoreDB_Support/OptionSet.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/ADT/SmallVector.h>
+#include <llvm/Support/DataTypes.h>
+#include <llvm/Support/Chrono.h>
 #include <memory>
 #include <string>
 
@@ -123,7 +123,7 @@ enum class SymbolProperty : uint32_t {
   ProtocolInterface             = 1 << 8,
   SwiftAsync                    = 1 << 16,
 };
-typedef llvm::OptionSet<SymbolProperty> SymbolPropertySet;
+typedef IndexStoreDB::OptionSet<SymbolProperty> SymbolPropertySet;
 
 /// Set of roles that are attributed to symbol occurrences.
 enum class SymbolRole : uint64_t {
@@ -157,7 +157,7 @@ enum class SymbolRole : uint64_t {
   // preferable to navigate the user to.
   Canonical = uint64_t(1) << 63,
 };
-typedef llvm::OptionSet<SymbolRole> SymbolRoleSet;
+typedef IndexStoreDB::OptionSet<SymbolRole> SymbolRoleSet;
 
 struct SymbolInfo {
   SymbolKind Kind;

@@ -12,8 +12,8 @@
 
 #include <IndexStoreDB_Index/IndexStoreLibraryProvider.h>
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_ConvertUTF.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/Support/ConvertUTF.h>
 #if defined(_WIN32)
 #include <Windows.h>
 #else

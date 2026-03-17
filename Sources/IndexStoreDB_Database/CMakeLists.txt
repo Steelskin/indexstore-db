@@ -5,14 +5,19 @@ add_library(Database STATIC
   ReadTransaction.cpp)
 target_compile_definitions(Database PRIVATE
   _CRT_NONSTDC_NO_WARNINGS
-  _CRT_SECURE_NO_WARNINGS)
+  _CRT_SECURE_NO_WARNINGS
+  LLVM_ENABLE_EXCEPTIONS=1)
 target_compile_options(Database PRIVATE
   -fblocks)
+if(MSVC)
+  target_compile_options(Database PRIVATE /EHsc)
+else()
+  target_compile_options(Database PRIVATE -fexceptions)
+endif()
 target_include_directories(Database PUBLIC
   include)
 target_link_libraries(Database PUBLIC
   Core
-  LLVMSupport
   Support)
 target_link_libraries(Database PRIVATE
   LMDB::CLMDB)

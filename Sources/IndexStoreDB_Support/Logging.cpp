@@ -12,9 +12,9 @@
 
 #include "Logging_impl.h"
 #include <IndexStoreDB_Support/Logging.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Config_config.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Format.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Threading.h>
+#include <llvm/Config/config.h>
+#include <llvm/Support/Format.h>
+#include <llvm/Support/Threading.h>
 
 #include <dispatch/dispatch.h>
 

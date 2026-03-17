@@ -15,10 +15,10 @@
 #include <IndexStoreDB_Database/Database.h>
 #include <IndexStoreDB_Support/Logging.h>
 #include <IndexStoreDB_Support/Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_FileSystem.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/Support/FileSystem.h>
+#include <llvm/Support/Path.h>
+#include <llvm/Support/raw_ostream.h>
 
 using namespace IndexStoreDB;
 using namespace IndexStoreDB::db;
@@ -295,8 +295,8 @@ bool StoreSymbolRecord::foreachSymbolOccurrence(function_ref<bool(SymbolOccurren
     // Return all occurrences.
     auto Pred = [](IndexRecordOccurrence) -> bool { return true; };
     PredOccurrenceConverter Converter(*this, Pred, Receiver);
-    Finished = Reader.foreachOccurrence(/*symbolsFilter=*/None,
-                                        /*relatedSymbolsFilter=*/None,
+    Finished = Reader.foreachOccurrence(/*symbolsFilter=*/{},
+                                        /*relatedSymbolsFilter=*/{},
                                         Converter);
   });
 
@@ -361,7 +361,7 @@ bool StoreSymbolRecord::foreachSymbolOccurrenceByUSR(ArrayRef<db::IDCode> USRs,
     CheckIndexStoreRolesPredicate Pred(RoleSet);
     PredOccurrenceConverter Converter(*this, Pred, Receiver);
     Finished = Reader.foreachOccurrence(/*DeclsFilter=*/FoundDecls,
-                                        /*RelatedDeclsFilter=*/None,
+                                        /*RelatedDeclsFilter=*/{},
                                         Converter);
   });
 
@@ -383,7 +383,7 @@ bool StoreSymbolRecord::foreachRelatedSymbolOccurrenceByUSR(ArrayRef<db::IDCode>
 
     CheckIndexStoreRolesPredicate Pred(RoleSet);
     PredOccurrenceConverter Converter(*this, Pred, Receiver);
-    Finished = Reader.foreachOccurrence(/*DeclsFilter=*/None,
+    Finished = Reader.foreachOccurrence(/*DeclsFilter=*/{},
                                         /*RelatedDeclsFilter=*/FoundDecls,
                                         Converter);
   });
@@ -410,7 +410,7 @@ bool StoreSymbolRecord::foreachUnitTestSymbolOccurrence(function_ref<bool(Symbol
     auto Pred = [](IndexRecordOccurrence) -> bool { return true; };
     PredOccurrenceConverter Converter(*this, Pred, Receiver);
     Finished = Reader.foreachOccurrence(/*symbolsFilter=*/FoundDecls,
-                                        /*relatedSymbolsFilter=*/None,
+                                        /*relatedSymbolsFilter=*/{},
                                         Converter);
   });
 

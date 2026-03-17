@@ -15,7 +15,7 @@
 
 #include <IndexStoreDB_Core/Symbol.h>
 #include <IndexStoreDB_Database/UnitInfo.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
+#include <llvm/ADT/STLExtras.h>
 #include <memory>
 
 namespace IndexStoreDB {

@@ -14,7 +14,7 @@
 #define INDEXSTOREDB_INDEX_FILEPATHINDEX_H
 
 #include <IndexStoreDB_Support/LLVM.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
+#include <llvm/ADT/StringRef.h>
 #include <memory>
 
 namespace indexstore {

@@ -21,8 +21,12 @@
 #include "FileVisibilityChecker.h"
 
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Mutex.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/Support/Allocator.h>
+#include <llvm/ADT/StringMap.h>
+#include <llvm/Support/Mutex.h>
+#include <llvm/Support/Allocator.h>
+#include <llvm/ADT/StringMap.h>
+#include <llvm/Support/raw_ostream.h>
 
 #include <atomic>
 #include <unordered_map>
@@ -195,7 +199,7 @@ void SymbolIndexImpl::dumpProviderFileAssociations(raw_ostream &OS) {
   Optional<IDCode> prevProvCode;
   auto unitFilter = [](IDCode unitCode)->bool { return true; };
   reader.foreachProviderAndFileCodeReference(unitFilter, [&](IDCode providerCode, IDCode pathCode, IDCode unitCode, llvm::sys::TimePoint<> modTime, IDCode moduleNameCode, bool isSystem) -> bool {
-    if (!prevProvCode.hasValue() || prevProvCode.getValue() != providerCode) {
+    if (!prevProvCode.has_value() || prevProvCode.value() != providerCode) {
       OS << reader.getProviderName(providerCode) << '\n';
       prevProvCode = providerCode;
     }
@@ -233,7 +237,7 @@ SymbolDataProviderRef SymbolIndexImpl::createProviderForCode(IDCode providerCode
     auto unitInfo = reader.getUnitInfo(unitCode);
     assert(!unitInfo.isInvalid());
 
-    if (!providerKind.hasValue()) {
+    if (!providerKind.has_value()) {
       providerKind = unitInfo.SymProviderKind;
     }
     CanonicalFilePathRef sysroot;
@@ -244,8 +248,8 @@ SymbolDataProviderRef SymbolIndexImpl::createProviderForCode(IDCode providerCode
     llvm::raw_string_ostream OS(pathString);
     if (reader.getFullFilePathFromCode(pathCode, OS)) {
       FileAndTarget value{
-        TimestampedPath{std::move(OS.str()), modTime, reader.getModuleName(moduleNameCode), isSystem, sysroot},
-        reader.getTargetName(unitInfo.TargetCode)};
+        TimestampedPath{std::move(OS.str()), modTime, reader.getModuleName(moduleNameCode).str(), isSystem, sysroot},
+        reader.getTargetName(unitInfo.TargetCode).str()};
       fileRefs.push_back(std::move(value));
     }
     return true;
@@ -253,7 +257,7 @@ SymbolDataProviderRef SymbolIndexImpl::createProviderForCode(IDCode providerCode
   if (fileRefs.empty())
     return nullptr;
 
-  return StoreSymbolRecord::create(IdxStore, recordName, providerCode, providerKind.getValue(), fileRefs);
+  return StoreSymbolRecord::create(IdxStore, recordName, providerCode, providerKind.value(), fileRefs);
 }
 
 std::vector<SymbolDataProviderRef>
@@ -272,7 +276,7 @@ bool SymbolIndexImpl::foreachSymbolOccurrenceByUSR(StringRef USR,
                                                     SymbolRoleSet RoleSet,
                        function_ref<bool(SymbolOccurrenceRef Occur)> Receiver) {
   assert(RoleSet && "did not set any role!");
-  auto providers = lookupProvidersForUSR(USR, RoleSet, None);
+  auto providers = lookupProvidersForUSR(USR, RoleSet, std::nullopt);
   for (auto &prov : providers) {
     bool Continue = prov->foreachSymbolOccurrenceByUSR(makeIDCodeFromString(USR), RoleSet,
       [&](SymbolOccurrenceRef Occur)->bool {
@@ -290,7 +294,7 @@ bool SymbolIndexImpl::foreachRelatedSymbolOccurrenceByUSR(StringRef USR,
                                                     SymbolRoleSet RoleSet,
                        function_ref<bool(SymbolOccurrenceRef Occur)> Receiver) {
   assert(RoleSet && "did not set any role!");
-  auto providers = lookupProvidersForUSR(USR, None, RoleSet);
+  auto providers = lookupProvidersForUSR(USR, std::nullopt, RoleSet);
   for (auto &prov : providers) {
     bool Continue = prov->foreachRelatedSymbolOccurrenceByUSR(makeIDCodeFromString(USR), RoleSet,
       [&](SymbolOccurrenceRef Occur)->bool {
@@ -321,7 +325,7 @@ bool SymbolIndexImpl::foreachCanonicalSymbolImpl(bool workspaceOnly,
       for (IDCode usrCode : usrCodes) {
         // Pairs of (IDCode, isCanon), canonicals go at the front.
         std::deque<std::pair<IDCode, bool>> providerCodes;
-        reader.lookupProvidersForUSR(usrCode, DeclOrCanon, None, [&](IDCode providerCode, SymbolRoleSet roles, SymbolRoleSet relatedRoles) -> bool {
+        reader.lookupProvidersForUSR(usrCode, DeclOrCanon, std::nullopt, [&](IDCode providerCode, SymbolRoleSet roles, SymbolRoleSet relatedRoles) -> bool {
           if (roles.contains(SymbolRole::Canonical))
             providerCodes.push_front({providerCode, true});
           else
@@ -552,7 +556,7 @@ SymbolIndexImpl::findCanonicalProvidersForUSR(IDCode usrCode) {
   ReadTransaction reader(DBase);
   // Pairs of (IDCode, isCanon), definitions go at the front.
   std::deque<std::pair<IDCode, bool>> provCodes;
-  reader.lookupProvidersForUSR(usrCode, DeclOrCanon, None, [&](IDCode providerCode, SymbolRoleSet roles, SymbolRoleSet relatedRoles) -> bool {
+  reader.lookupProvidersForUSR(usrCode, DeclOrCanon, std::nullopt, [&](IDCode providerCode, SymbolRoleSet roles, SymbolRoleSet relatedRoles) -> bool {
     if (roles.contains(SymbolRole::Canonical)) {
       provCodes.push_front(std::make_pair(providerCode, true));
     } else {

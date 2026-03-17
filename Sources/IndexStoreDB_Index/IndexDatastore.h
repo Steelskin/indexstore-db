@@ -14,7 +14,7 @@
 #define INDEXSTOREDB_LIB_INDEX_INDEXDATASTORE_H
 
 #include <IndexStoreDB_Core/Symbol.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_OptionSet.h>
+#include <IndexStoreDB_Support/OptionSet.h>
 #include <memory>
 #include <string>
 #include <vector>

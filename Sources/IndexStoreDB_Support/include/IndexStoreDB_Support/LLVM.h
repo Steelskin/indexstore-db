@@ -21,10 +21,8 @@
 // Do not proliferate #includes here, require clients to #include their
 // dependencies.
 // Casting.h has complex templates that cannot be easily forward declared.
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Casting.h>
-// None.h includes an enumerator that is desired & cannot be forward declared
-// without a definition of NoneType.
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_None.h>
+#include <llvm/Support/Casting.h>
+#include <llvm/ADT/Optional.h>
 #include <memory>
 
 namespace llvm {
@@ -36,7 +34,6 @@ namespace llvm {
   template<unsigned InternalLen> class SmallString;
   template<typename T, unsigned N> class SmallVector;
   template<typename T> class SmallVectorImpl;
-  template<typename T> class Optional;
 
   template<typename T>
   struct SaveAndRestore;
@@ -87,7 +84,7 @@ namespace IndexStoreDB {
   using llvm::SmallVectorImpl;
   using llvm::SaveAndRestore;
   using llvm::Optional;
-  using llvm::None;
+  using std::nullopt;
 
   // Reference counting.
   using llvm::IntrusiveRefCntPtr;

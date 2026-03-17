@@ -11,10 +11,10 @@
 //===----------------------------------------------------------------------===//
 
 #include <IndexStoreDB_Core/Symbol.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringSwitch.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_ErrorHandling.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/STLExtras.h>
+#include <llvm/ADT/StringSwitch.h>
+#include <llvm/Support/ErrorHandling.h>
+#include <llvm/Support/raw_ostream.h>
 
 using namespace IndexStoreDB;
 
@@ -177,5 +177,5 @@ Optional<SymbolProviderKind> IndexStoreDB::getSymbolProviderKindFromIdentifer(St
   return llvm::StringSwitch<Optional<SymbolProviderKind>>(ident)
     .Case("clang", SymbolProviderKind::Clang)
     .Case("swift", SymbolProviderKind::Swift)
-    .Default(llvm::None);
+    .Default(std::nullopt);
 }

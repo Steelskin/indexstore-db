@@ -21,12 +21,12 @@
 #include "FileVisibilityChecker.h"
 
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringSet.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/STLExtras.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/ADT/StringSet.h>
+#include <llvm/Support/Path.h>
+#include <llvm/Support/raw_ostream.h>
 #include <unordered_set>
 #include <set>
 
@@ -254,7 +254,7 @@ bool FileIndexImpl::foreachIncludeOfStoreUnitContainingFile(CanonicalFilePathRef
       for (IDCode unitCode: UnitCodes) {
         auto unitInfo = Reader.getUnitInfo(unitCode);
         if (unitInfo.isValid() && VisibilityChecker->isUnitVisible(unitInfo, Reader))
-          allUnitNames.push_back(unitInfo.UnitName);
+          allUnitNames.push_back(unitInfo.UnitName.str());
       }
       return true;
     });

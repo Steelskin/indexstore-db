@@ -3,7 +3,7 @@ add_library(CIndexStoreDB STATIC
 target_compile_options(CIndexStoreDB PRIVATE
   -fblocks)
 target_include_directories(CIndexStoreDB PUBLIC
- include)
+  include)
 target_link_libraries(CIndexStoreDB PRIVATE
   Index)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL Darwin)

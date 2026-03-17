@@ -14,7 +14,7 @@
 #define LLVM_INDEXSTOREDB_SUPPORT_CONCURRENCY_H
 
 #include <IndexStoreDB_Support/Visibility.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
+#include <llvm/ADT/StringRef.h>
 
 namespace IndexStoreDB {
 

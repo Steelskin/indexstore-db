@@ -25,9 +25,9 @@
 #include "lmdb.h"      /* for MDB_*, mdb_*() */
 #include <IndexStoreDB_Database/DatabaseError.h>
 
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_SmallString.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_Twine.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/SmallString.h>
+#include <llvm/ADT/Twine.h>
+#include <llvm/Support/raw_ostream.h>
 
 #ifdef LMDBXX_DEBUG
 #include <cassert>     /* for assert() */

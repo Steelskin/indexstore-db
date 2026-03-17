@@ -18,7 +18,7 @@
 #include <IndexStoreDB_Support/Path.h>
 #include <IndexStoreDB_Core/Symbol.h>
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_IntrusiveRefCntPtr.h>
+#include <llvm/ADT/IntrusiveRefCntPtr.h>
 #include <Block.h>
 
 using namespace IndexStoreDB;
@@ -166,7 +166,7 @@ indexstoredb_index_create(const char *storePath, const char *databasePath,
   std::string errMsg;
   if (auto index =
           IndexSystem::create(storePath, databasePath, libProviderObj, delegate,
-                              *options, llvm::None, errMsg)) {
+                              *options, std::nullopt, errMsg)) {
 
     return make_object(index);
 

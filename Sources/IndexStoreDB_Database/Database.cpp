@@ -15,16 +15,19 @@
 #include <IndexStoreDB_Database/UnitInfo.h>
 #include <IndexStoreDB_Support/Logging.h>
 #include <IndexStoreDB_Support/Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_Hashing.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringMap.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Errc.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_FileSystem.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Mutex.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_WindowsError.h>
+#include <llvm/ADT/Hashing.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/ADT/StringMap.h>
+#if defined(_WIN32)
+#include <llvm/Support/Windows/WindowsSupport.h>
+#endif
+#include <llvm/ADT/STLExtras.h>
+#include <llvm/Support/Errc.h>
+#include <llvm/Support/FileSystem.h>
+#include <llvm/Support/Mutex.h>
+#include <llvm/Support/Path.h>
+#include <llvm/Support/raw_ostream.h>
+#include <llvm/Support/WindowsError.h>
 #if defined(_WIN32)
 #define NOMINMAX
 #include "Windows.h"
@@ -56,11 +59,11 @@ static std::error_code renameDirectory(const Twine &from, const Twine &to) {
     return make_error_code(llvm::errc::no_such_file_or_directory);
   }
   SmallVector<wchar_t, 128> wideFrom;
-  if (std::error_code ec = llvm::sys::path::widenPath(from, wideFrom)) {
+  if (std::error_code ec = llvm::sys::windows::widenPath(from, wideFrom)) {
     return ec;
   }
   SmallVector<wchar_t, 128> wideTo;
-  if (std::error_code ec = llvm::sys::path::widenPath(to, wideTo)) {
+  if (std::error_code ec = llvm::sys::windows::widenPath(to, wideTo)) {
     return ec;
   }
   // MoveFileW does not override an existing directory. Remove the destination if it is an empty directory.
@@ -211,7 +214,7 @@ retry:
       }
     }
     // Start with 64MB.
-    uint64_t initialSize = initialDBSize.getValueOr(64ULL*1024ULL*1024ULL);
+    uint64_t initialSize = initialDBSize.value_or(64ULL*1024ULL*1024ULL);
 
     db->MapSize = std::max(dbFileSize, initialSize);
     db->DBEnv.set_mapsize(db->MapSize);
@@ -291,11 +294,11 @@ UnitInfo Database::Implementation::getUnitInfo(IDCode unitCode, lmdb::txn &Txn) 
   memcpy(&infoData, ptr, sizeof(infoData));
   ptr += sizeof(infoData);
   assert(llvm::alignmentAdjustment(ptr, alignof(IDCode)) == 0 && "misaligned IDCode");
-  fileDepends = llvm::makeArrayRef((IDCode*)ptr, infoData.FileDependSize);
+  fileDepends = llvm::ArrayRef((IDCode*)ptr, infoData.FileDependSize);
   ptr += sizeof(IDCode)*fileDepends.size();
-  unitDepends = llvm::makeArrayRef((IDCode*)ptr, infoData.UnitDependSize);
+  unitDepends = llvm::ArrayRef((IDCode*)ptr, infoData.UnitDependSize);
   ptr += sizeof(IDCode)*unitDepends.size();
-  providerDepends = llvm::makeArrayRef((UnitInfo::Provider*)ptr, infoData.ProviderDependSize);
+  providerDepends = llvm::ArrayRef((UnitInfo::Provider*)ptr, infoData.ProviderDependSize);
   ptr += sizeof(UnitInfo::Provider)*providerDepends.size();
   unitName = StringRef(ptr, infoData.NameLength);
 
@@ -370,9 +373,9 @@ static void cleanupDiscardedDBsImpl(StringRef versionedPath) {
 
     auto shouldRemove = [](StringRef fullpath, indexstorePid_t currPID) -> bool {
       StringRef path = llvm::sys::path::filename(fullpath);
-      if (path.endswith(DeadProcessDBSuffix))
+      if (path.ends_with(DeadProcessDBSuffix))
         return true;
-      if (!path.startswith("p"))
+      if (!path.starts_with("p"))
         return false;
       StringRef pidStr = path.substr(1);
       size_t dashIdx = pidStr.find('-');
@@ -501,7 +504,7 @@ Optional<GlobalSymbolKind> db::getGlobalSymbolKind(SymbolKind K) {
     case SymbolKind::Constructor:
     case SymbolKind::Destructor:
     case SymbolKind::ConversionFunction:
-      return None;
+      return std::nullopt;
 
     case SymbolKind::Enum:
       return GlobalSymbolKind::Enum;

@@ -11,7 +11,7 @@
 //===----------------------------------------------------------------------===//
 
 #include <IndexStoreDB_Support/PatternMatching.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
+#include <llvm/ADT/StringRef.h>
 
 using namespace IndexStoreDB;
 
@@ -22,21 +22,21 @@ static bool matchesPatternSubstring(StringRef Input,
                                     bool IgnoreCase) {
   if (AnchorStart && AnchorEnd) {
     if (IgnoreCase)
-      return Input.equals_lower(Pattern);
+      return Input.equals_insensitive(Pattern);
     else
-      return Input.equals(Pattern);
+      return Input == Pattern;
   }
   if (AnchorStart) {
     if (IgnoreCase)
-      return Input.startswith_lower(Pattern);
+      return Input.starts_with_insensitive(Pattern);
     else
-      return Input.startswith(Pattern);
+      return Input.starts_with(Pattern);
   }
   if (AnchorEnd) {
     if (IgnoreCase)
-      return Input.endswith_lower(Pattern);
+      return Input.ends_with_insensitive(Pattern);
     else
-      return Input.endswith(Pattern);
+      return Input.ends_with(Pattern);
   }
   if (IgnoreCase) {
     size_t N = Pattern.size();
@@ -44,7 +44,7 @@ static bool matchesPatternSubstring(StringRef Input,
       return false;
 
     for (size_t i = 0, e = Input.size() - N + 1; i != e; ++i)
-      if (Input.substr(i, N).equals_lower(Pattern))
+      if (Input.substr(i, N).equals_insensitive(Pattern))
         return true;
     return false;
   } else {

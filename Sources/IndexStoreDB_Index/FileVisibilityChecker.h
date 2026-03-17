@@ -15,7 +15,7 @@
 
 #include <IndexStoreDB_Database/IDCode.h>
 #include <IndexStoreDB_Support/LLVM.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Mutex.h>
+#include <llvm/Support/Mutex.h>
 #include <unordered_map>
 #include <unordered_set>
 

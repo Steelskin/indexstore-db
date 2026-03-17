@@ -12,9 +12,12 @@
 
 #include "ImportTransactionImpl.h"
 #include "DatabaseImpl.h"
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_SmallString.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
+#include <llvm/Support/MathExtras.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/Support/MathExtras.h>
+#include <llvm/ADT/SmallString.h>
+#include <llvm/Support/MathExtras.h>
+#include <llvm/Support/Path.h>
 
 using namespace IndexStoreDB;
 using namespace IndexStoreDB::db;
@@ -80,8 +83,8 @@ IDCode ImportTransaction::Implementation::addSymbolInfo(IDCode provider, StringR
     }
 
     auto globalKind = getGlobalSymbolKind(symInfo.Kind);
-    if (globalKind.hasValue()) {
-      db.getDBIUSRsByGlobalSymbolKind().put(Txn, globalKind.getValue(), usrCode, MDB_NODUPDATA);
+    if (globalKind.has_value()) {
+      db.getDBIUSRsByGlobalSymbolKind().put(Txn, globalKind.value(), usrCode, MDB_NODUPDATA);
     }
     if (symInfo.Properties.contains(SymbolProperty::UnitTest) &&
         roles.contains(SymbolRole::Definition)) {
@@ -91,8 +94,8 @@ IDCode ImportTransaction::Implementation::addSymbolInfo(IDCode provider, StringR
       else if (symInfo.Kind == SymbolKind::InstanceMethod)
         unitTestGlobalKind = GlobalSymbolKind::TestMethod;
 
-      if (unitTestGlobalKind.hasValue()) {
-        db.getDBIUSRsByGlobalSymbolKind().put(Txn, unitTestGlobalKind.getValue(), usrCode, MDB_NODUPDATA);
+      if (unitTestGlobalKind.has_value()) {
+        db.getDBIUSRsByGlobalSymbolKind().put(Txn, unitTestGlobalKind.value(), usrCode, MDB_NODUPDATA);
       }
     }
   }
@@ -582,9 +585,9 @@ void UnitDataImport::commit() {
     targetCode,
     hasMainFile,
     hasSysroot,
-    IsSystem.getValue(),
-    HasTestSymbols.getValue(),
-    SymProviderKind.getValue(),
+    IsSystem.value(),
+    HasTestSymbols.value(),
+    SymProviderKind.value(),
     FileDepends,
     UnitDepends,
     ProviderDepends,

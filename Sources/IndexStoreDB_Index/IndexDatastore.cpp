@@ -11,7 +11,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "IndexDatastore.h"
-#include "IndexStoreDB_LLVMSupport/llvm_ADT_None.h"
+#include "llvm/ADT/None.h"
 #include "StoreSymbolRecord.h"
 #include <IndexStoreDB_Core/Symbol.h>
 #include <IndexStoreDB_Index/FilePathIndex.h>
@@ -27,17 +27,23 @@
 #include <IndexStoreDB_Support/Concurrency.h>
 #include <IndexStoreDB_Support/Logging.h>
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_DenseMap.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_STLExtras.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringMap.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_ErrorHandling.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Errc.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_FileSystem.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Mutex.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/ADT/DenseMap.h>
+#include <llvm/ADT/STLExtras.h>
+#include <llvm/ADT/StringMap.h>
+#include <llvm/ADT/StringRef.h>
+#include <deque>
+#include <llvm/Support/ErrorHandling.h>
+#include <deque>
+#include <llvm/Support/Errc.h>
+#include <deque>
+#include <llvm/Support/FileSystem.h>
+#include <deque>
+#include <llvm/Support/Mutex.h>
+#include <deque>
+#include <llvm/Support/Path.h>
+#include <deque>
+#include <llvm/Support/raw_ostream.h>
 
 #include <dispatch/dispatch.h>
 #include <Block.h>
@@ -465,7 +471,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
     }
     return;
   }
-  auto unitModTime = toTimePoint(optModTime.getValue());
+  auto unitModTime = toTimePoint(optModTime.value());
 
   std::unique_ptr<IndexUnitReader> readerPtr;
   auto getUnitReader = [&]() -> IndexUnitReader& {
@@ -508,9 +514,9 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
     if (Reader.isInvalid())
       return true;
 
-    SymbolProviderKind symProviderKind = getSymbolProviderKindFromIdentifer(Reader.getProviderIdentifier()).getValue();
+    SymbolProviderKind symProviderKind = getSymbolProviderKindFromIdentifer(Reader.getProviderIdentifier()).value();
     optIsSystem = Reader.isSystemUnit();
-    unitImport.setIsSystemUnit(optIsSystem.getValue());
+    unitImport.setIsSystemUnit(optIsSystem.value());
     unitImport.setSymbolProviderKind(symProviderKind);
     unitImport.setTarget(Reader.getTarget());
     StringRef WorkDir = Reader.getWorkingDirectory();
@@ -521,7 +527,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
       unitImport.setMainFile(CanonMainFile);
     }
     // We treat the output file verbatim without any canonicalization.
-    std::string OutFileIdentifier = Reader.getOutputFile();
+    std::string OutFileIdentifier = Reader.getOutputFile().str();
     unitImport.setOutFileIdentifier(OutFileIdentifier);
 
     CanonicalFilePath CanonSysroot = CanonPathCache->getCanonicalPath(Reader.getSysrootPath(), WorkDir);
@@ -539,7 +545,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
     };
     SmallVector<UnitDependencyInfo, 16> dependencies;
     Reader.foreachDependency([&](IndexUnitDependency Dep)->bool {
-      dependencies.push_back(UnitDependencyInfo{Dep.getKind(), Dep.isSystem(), Dep.getFilePath(), Dep.getName(), Dep.getModuleName()});
+      dependencies.push_back(UnitDependencyInfo{Dep.getKind(), Dep.isSystem(), Dep.getFilePath().str(), Dep.getName().str(), Dep.getModuleName().str()});
       return true;
     });
 
@@ -557,7 +563,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
           if (moduleName.empty()) {
             // Workaround for swift compiler not associating the module name with records of swift files.
             // FIXME: Fix this on swift compiler and remove this.
-            if (StringRef(CanonPath.getPath()).endswith(".swift")) {
+            if (StringRef(CanonPath.getPath()).ends_with(".swift")) {
               moduleName = Reader.getModuleName();
             }
           }
@@ -567,7 +573,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
             break;
 
           std::string Error;
-          auto Rec = StoreSymbolRecord::create(IdxStore, recordName, providerCode, symProviderKind, /*fileRefs=*/None);
+          auto Rec = StoreSymbolRecord::create(IdxStore, recordName, providerCode, symProviderKind, /*fileRefs=*/{});
           if (!Rec) {
             LOG_WARN_FUNC("error creating store symbol record: " << Error);
             break;
@@ -598,7 +604,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
     }
 
     unitImport.commit();
-    StoreUnitInfoOpt = StoreUnitInfo{unitName, CanonMainFile, OutFileIdentifier, unitImport.getHasTestSymbols().getValue(), unitModTime};
+    StoreUnitInfoOpt = StoreUnitInfo{unitName.str(), CanonMainFile, OutFileIdentifier, unitImport.getHasTestSymbols().value(), unitModTime};
     import.commit();
     return false;
   };
@@ -607,13 +613,13 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
     return; // error occurred;
 
   if (Delegate) {
-    if (!StoreUnitInfoOpt.hasValue()) {
+    if (!StoreUnitInfoOpt.has_value()) {
       ReadTransaction reader(SymIndex->getDBase());
       CanonicalFilePath mainFile = reader.getFullFilePathFromCode(PrevMainFileCode);
       std::string outFileIdentifier = reader.getUnitFileIdentifierFromCode(PrevOutFileCode);
-      StoreUnitInfoOpt = StoreUnitInfo{unitName, mainFile, outFileIdentifier, PrevHasTestSymbols.getValue(), unitModTime};
+      StoreUnitInfoOpt = StoreUnitInfo{unitName.str(), mainFile, outFileIdentifier, PrevHasTestSymbols.value(), unitModTime};
     }
-    Delegate->processedStoreUnit(StoreUnitInfoOpt.getValue());
+    Delegate->processedStoreUnit(StoreUnitInfoOpt.value());
   }
 
   if (UseExplicitOutputUnits) {
@@ -639,7 +645,7 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
           LOG_WARN_FUNC("error getting mod time for unit '" << unitName << "':" << error);
           return false;
         }
-        auto unitModTime = toTimePoint(optModTime.getValue());
+        auto unitModTime = toTimePoint(optModTime.value());
         return info.ModTime != unitModTime;
       };
 
@@ -669,11 +675,11 @@ void StoreUnitRepo::registerUnit(StringRef unitName, bool isInitialScan, std::sh
       switch (Dep.getKind()) {
         case IndexUnitDependency::DependencyKind::Unit:
           if (!Dep.isSystem())
-            UserUnitDepends.push_back(makeIDCodeFromString(Dep.getName()));
+            UserUnitDepends.push_back(makeIDCodeFromString(Dep.getName().str()));
           break;
         case IndexUnitDependency::DependencyKind::Record:
         case IndexUnitDependency::DependencyKind::File: {
-          CanonicalFilePath CanonPath = CanonPathCache->getCanonicalPath(Dep.getFilePath(), WorkDir);
+          CanonicalFilePath CanonPath = CanonPathCache->getCanonicalPath(Dep.getFilePath().str(), WorkDir);
           if (CanonPath.empty())
             break;
 
@@ -710,7 +716,7 @@ void StoreUnitRepo::addUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool wait
       StringRef unitName = nameBuf.str();
       ExplicitOutputUnitsSet.insert(makeIDCodeFromString(unitName));
       // It makes no difference for unit registration whether the kind is `Added` or `Modified`.
-      unitEvts.push_back(UnitEventInfo(IndexStore::UnitEvent::Kind::Added, unitName, /*isInitialScan=*/true));
+      unitEvts.push_back(UnitEventInfo(IndexStore::UnitEvent::Kind::Added, unitName.str(), /*isInitialScan=*/true));
     }
   }
   auto session = makeUnitProcessingSession();
@@ -728,7 +734,7 @@ void StoreUnitRepo::removeUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool w
       IdxStore->getUnitNameFromOutputPath(filePath, nameBuf);
       StringRef unitName = nameBuf.str();
       ExplicitOutputUnitsSet.erase(makeIDCodeFromString(unitName));
-      unitEvts.push_back(UnitEventInfo(IndexStore::UnitEvent::Kind::Removed, unitName, /*isInitialScan=*/false));
+      unitEvts.push_back(UnitEventInfo(IndexStore::UnitEvent::Kind::Removed, unitName.str(), /*isInitialScan=*/false));
     }
   }
   auto session = makeUnitProcessingSession();
@@ -752,7 +758,7 @@ void StoreUnitRepo::processUnitsForOutputPathsAndWait(ArrayRef<StringRef> output
   std::vector<UnitEventInfo> events;
   for (StringRef outputPath : outputPaths) {
     IdxStore->getUnitNameFromOutputPath(outputPath, nameBuf);
-    events.emplace_back(IndexStore::UnitEvent::Kind::Modified, nameBuf.str(), /*isInitialScan=*/false);
+    events.emplace_back(IndexStore::UnitEvent::Kind::Modified, std::string(nameBuf), /*isInitialScan=*/false);
   }
   auto session = makeUnitProcessingSession();
   session->process(std::move(events), /*waitForProcessing=*/true);
@@ -775,7 +781,7 @@ void StoreUnitRepo::pollForUnitChangesAndWait(bool isInitialScan) {
         return true;
       }
 
-      auto modTime = toTimePoint(optModTime.getValue());
+      auto modTime = toTimePoint(optModTime.value());
       foundUnits[unitName] = modTime;
 
       auto I = knownUnits.find(unitName);
@@ -849,7 +855,7 @@ void StoreUnitRepo::onUnitOutOfDate(IDCode unitCode, StringRef unitName,
 
   if (!MainFilePath.empty() && Delegate) {
     StoreUnitInfo unitInfo{
-      unitName,
+      unitName.str(),
       MainFilePath,
       OutFileIdentifier,
       hasTestSymbols,
@@ -1091,7 +1097,7 @@ bool IndexDatastoreImpl::init(IndexStoreRef idxStore,
     std::vector<UnitEventInfo> evts;
     for (size_t i = 0, e = EventNote.getEventsCount(); i != e; ++i) {
       auto evt = EventNote.getEvent(i);
-      evts.push_back(UnitEventInfo{evt.getKind(), evt.getUnitName(), isInitialScan});
+      evts.push_back(UnitEventInfo{evt.getKind(), evt.getUnitName().str(), isInitialScan});
     }
 
     if (isInitialScan) {
@@ -1136,9 +1142,9 @@ llvm::Optional<sys::TimePoint<>> IndexDatastoreImpl::timestampOfUnitForOutputPat
   std::string error;
   auto optUnitModTime = IdxStore->getUnitModificationTime(unitName, error);
   if (!optUnitModTime)
-    return llvm::None;
+    return std::nullopt;
 
-  return toTimePoint(optUnitModTime.getValue());
+  return toTimePoint(optUnitModTime.value());
 }
 
 void IndexDatastoreImpl::checkUnitContainingFileIsOutOfDate(StringRef file) {

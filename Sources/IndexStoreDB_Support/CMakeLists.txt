@@ -10,8 +10,13 @@ target_compile_options(Support PRIVATE
   -fblocks)
 target_include_directories(Support PUBLIC
   include)
-target_link_libraries(Support PUBLIC
-  LLVMSupport)
+if(LLVM_LINK_LLVM_DYLIB)
+  target_link_libraries(Support PUBLIC
+    LLVM)
+else()
+  target_link_libraries(Support PUBLIC
+    LLVMSupport)
+endif()
 if(NOT CMAKE_SYSTEM_NAME STREQUAL Darwin)
   target_link_libraries(Support PRIVATE
     dispatch)

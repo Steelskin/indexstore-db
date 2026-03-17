@@ -15,8 +15,8 @@
 
 #include <IndexStoreDB_Support/LLVM.h>
 #include <IndexStoreDB_Support/Visibility.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_SmallString.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
+#include <llvm/ADT/SmallString.h>
+#include <llvm/Support/Path.h>
 
 namespace IndexStoreDB {
   class CanonicalFilePathRef;
@@ -68,7 +68,7 @@ public:
   }
 
   bool contains(CanonicalFilePathRef other) {
-    if (empty() || !other.Path.startswith(Path))
+    if (empty() || !other.Path.starts_with(Path))
       return false;
     auto rest = other.Path.drop_front(size());
     return !rest.empty() && llvm::sys::path::is_separator(rest.front());

@@ -14,10 +14,10 @@
 #include <IndexStoreDB_Support/Path.h>
 #include <IndexStoreDB_Support/PatternMatching.h>
 #include <IndexStoreDB_Support/Logging.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_ArrayRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_raw_ostream.h>
+#include <llvm/ADT/ArrayRef.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/Support/Path.h>
+#include <llvm/Support/raw_ostream.h>
 
 using namespace IndexStoreDB;
 using namespace IndexStoreDB::db;
@@ -69,7 +69,7 @@ bool ReadTransaction::Implementation::lookupProvidersForUSR(IDCode usrCode, Symb
       assert(value.size() % sizeof(ProviderForUSRData) == 0);
       ProviderForUSRData *entryPtr = (ProviderForUSRData*)value.data();
       size_t entryCount = value.size() / sizeof(ProviderForUSRData);
-      auto entries = llvm::makeArrayRef(entryPtr, entryCount);
+      auto entries = llvm::ArrayRef(entryPtr, entryCount);
       for (auto &entry : entries) {
         bool cont = handleEntry(entry);
         if (!cont)
@@ -169,7 +169,7 @@ static bool passFileReferencesForProviderCursor(lmdb::val &key,
         currModuleNameCode = entry.ModuleNameCode;
         currIsSystem = entry.IsSystem;
       }
-    } else if (currFileCode.getValue() == entry.FileCode) {
+    } else if (currFileCode.value() == entry.FileCode) {
       if (currModTime < modTime) {
         if (unitFilter(entry.UnitCode)) {
           currModTime = modTime;
@@ -276,9 +276,9 @@ bool ReadTransaction::Implementation::foreachProviderContainingTestSymbols(funct
 bool ReadTransaction::Implementation::foreachUSROfGlobalSymbolKind(SymbolKind symKind,
                                                              llvm::function_ref<bool(ArrayRef<IDCode> usrCodes)> receiver) {
   auto globalKindOpt = getGlobalSymbolKind(symKind);
-  if (!globalKindOpt.hasValue())
+  if (!globalKindOpt.has_value())
     return true;
-  return foreachUSROfGlobalSymbolKind(globalKindOpt.getValue(), receiver);
+  return foreachUSROfGlobalSymbolKind(globalKindOpt.value(), receiver);
 }
 
 bool ReadTransaction::Implementation::foreachUSROfGlobalUnitTestSymbol(function_ref<bool(ArrayRef<IDCode> usrCodes)> receiver) {

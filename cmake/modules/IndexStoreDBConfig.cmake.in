@@ -1,3 +1,7 @@
 if(NOT TARGET IndexStoreDB)
+  if(@LLVM_FOUND@)
+    include(CMakeFindDependencyMacro)
+    find_dependency(LLVM CONFIG HINTS @LLVM_DIR@)
+  endif()
   include(@IndexStoreDB_EXPORTS_FILE@)
 endif()

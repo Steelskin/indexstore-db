@@ -16,9 +16,9 @@
 #include <IndexStoreDB_Support/LLVM.h>
 #include <IndexStoreDB_Support/Visibility.h>
 #include <IndexStoreDB_Index/IndexStoreCXX.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_OptionSet.h>
-#include <IndexStoreDB_LLVMSupport/llvm_ADT_StringRef.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Chrono.h>
+#include <IndexStoreDB_Support/OptionSet.h>
+#include <llvm/ADT/StringRef.h>
+#include <llvm/Support/Chrono.h>
 #include <memory>
 #include <string>
 #include <vector>
@@ -34,7 +34,7 @@ namespace IndexStoreDB {
   typedef std::shared_ptr<SymbolOccurrence> SymbolOccurrenceRef;
   typedef std::shared_ptr<Symbol> SymbolRef;
 
-  typedef llvm::OptionSet<SymbolRole> SymbolRoleSet;
+  typedef IndexStoreDB::OptionSet<SymbolRole> SymbolRoleSet;
 
 namespace index {
 

@@ -14,7 +14,7 @@
 #define INDEXSTOREDB_INDEX_STOREUNITINFO_H
 
 #include <IndexStoreDB_Support/Path.h>
-#include <IndexStoreDB_LLVMSupport/llvm_Support_Chrono.h>
+#include <llvm/Support/Chrono.h>
 #include <string>
 
 namespace IndexStoreDB {
